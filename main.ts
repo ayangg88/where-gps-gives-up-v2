@@ -1,26 +1,29 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-// The GPS has been faking it the whole time. This is its confession:
-// three short sentences, each one pulling the rug out from under the last.
-const ENTRY =
+// Years of calm, certain directions — all bluff. Tonight the voice in the
+// dashboard finally owns up to the con in three flat sentences.
+const CONFESSION =
   "I don't know where you are. I've never known. I just sounded confident.";
 
-const MIN_LENGTH = 1;
-const MAX_LENGTH = 200;
+const OUT_DIR = "/output";
+const OUT_FILE = join(OUT_DIR, "entry.txt");
 
-function checkEntry(text: string): void {
-  if (text.trim().length === 0) {
-    throw new Error("entry must not be only whitespace");
+function ensurePlausible(line: string): void {
+  const trimmed = line.trim();
+  if (trimmed.length === 0) {
+    throw new Error("a confession cannot be blank");
   }
-  if (text.length < MIN_LENGTH || text.length > MAX_LENGTH) {
-    throw new Error(
-      `entry must be ${MIN_LENGTH}-${MAX_LENGTH} chars, got ${text.length}`,
-    );
+  if (line.length > 200) {
+    throw new Error(`one-liner cap is 200 chars, this is ${line.length}`);
   }
 }
 
-checkEntry(ENTRY);
-
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
-console.log(`wrote ${ENTRY.length} chars to /output/entry.txt`);
+ensurePlausible(CONFESSION);
+mkdirSync(OUT_DIR, { recursive: true });
+writeFileSync(OUT_FILE, CONFESSION, { encoding: "utf8" });
+const filed = readFileSync(OUT_FILE, "utf8");
+if (filed !== CONFESSION) {
+  throw new Error("what reached the file is not what was confessed");
+}
+console.log(`confession filed (${CONFESSION.length} chars) -> ${OUT_FILE}`);
